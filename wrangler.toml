@@ -1,0 +1,34 @@
+name = "munchtv"
+type = "javascript"
+account_id = ""
+workers_dev = false
+route = ""
+zone_id = ""
+
+env.production.name = "munchtv-prod"
+env.production.routes = [
+  { pattern = "munchtv.example.com", zone_id = "" }
+]
+
+[build]
+command = "pnpm install --frozen-lockfile && pnpm exec tsc --build lib/api-client-react --force && PORT=5173 BASE_PATH=/ pnpm --filter \"./artifacts/munch-tv\" run build"
+cwd = "./"
+watch_paths = ["artifacts/munch-tv/src/**/*.tsx"]
+
+[build.upload]
+format = "service-worker"
+main = "./artifacts/munch-tv/dist/public"
+
+[env.production.build]
+command = "pnpm install --frozen-lockfile && pnpm exec tsc --build lib/api-client-react --force && PORT=5173 BASE_PATH=/ pnpm --filter \"./artifacts/munch-tv\" run build"
+cwd = "./"
+
+[env.production.build.upload]
+format = "service-worker"
+main = "./artifacts/munch-tv/dist/public"
+
+# Environment variables for Cloudflare Pages
+[env.production.vars]
+BASE_PATH = "/"
+PORT = "5173"
+TENANT_ID = "default"

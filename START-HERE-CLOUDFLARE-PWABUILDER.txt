@@ -1,0 +1,70 @@
+MUNCH TV - CLOUDFLARE + PWABUILDER START HERE
+
+This package is for turning Munch TV into a live HTTPS PWA, then scanning it with PWABuilder.
+
+WHAT THIS IS
+- Generic IPTV player frontend
+- Users bring their own legal Xtream Codes or M3U playlist details
+- PWA-ready app with manifest, icons and service worker
+- HLS player support
+- Supabase login support
+- API client support for a separate backend
+
+IMPORTANT
+This app must be positioned as a generic player only. Do not sell, bundle, advertise, or provide IPTV channels/playlists/credentials inside the app.
+
+CLOUDFLARE PAGES SETTINGS
+Upload this whole folder to GitHub, then connect it to Cloudflare Pages.
+
+Cloudflare Pages settings:
+
+Framework preset:
+None
+
+Root directory:
+/
+
+Build command:
+pnpm install --no-frozen-lockfile && PORT=5173 BASE_PATH=/ pnpm --filter @workspace/munch-tv run build
+
+Build output directory:
+artifacts/munch-tv/dist/public
+
+Environment variables to add in Cloudflare Pages:
+BASE_PATH=/
+PORT=5173
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_ANON_KEY=your-public-anon-key
+API_BASE_URL=https://your-api-backend-url.example.com
+TENANT_ID=default
+
+NOTES
+- API_BASE_URL can be left blank only for frontend/UI testing.
+- For real IPTV login/category/player functions, you need the API backend deployed somewhere 24/7.
+- The frontend should be hosted on Cloudflare Pages.
+- Supabase handles login/accounts.
+- The user's IPTV provider supplies streams.
+
+AFTER CLOUDFLARE DEPLOYS
+1. Open the Cloudflare Pages HTTPS URL.
+2. Check the app loads.
+3. Check /manifest.json loads.
+4. Check /sw.js loads.
+5. Add the Cloudflare Pages URL to Supabase Auth redirect URLs.
+6. Test signup/login.
+7. Test adding Xtream Codes or M3U details.
+8. Test Live TV playback.
+9. Go to https://www.pwabuilder.com
+10. Paste the Cloudflare Pages URL.
+11. Generate Android/Windows packages.
+
+FIRESTICK DOWNLOADER CODE FLOW
+Cloudflare URL -> PWABuilder -> Android package/APK -> upload APK somewhere public -> generate Downloader code.
+
+DO NOT COMMIT OR UPLOAD
+- .env files
+- real IPTV provider passwords
+- Supabase service role key in frontend hosting
+- node_modules
+- dist folders unless you intentionally want static output only
+

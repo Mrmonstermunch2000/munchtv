@@ -1,0 +1,428 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Munch TV API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: profile
+    description: User profile and IPTV credentials
+  - name: iptv
+    description: IPTV proxy endpoints
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /profile:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Get current user profile with IPTV credentials status
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /profile/iptv:
+    put:
+      operationId: saveIptvCredentials
+      tags: [profile]
+      summary: Save IPTV credentials (Xtream Codes or M3U URL)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IptvCredentialsInput"
+      responses:
+        "200":
+          description: Credentials saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "400":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /iptv/categories:
+    get:
+      operationId: getIptvCategories
+      tags: [iptv]
+      summary: Get live TV categories from user's IPTV server
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IptvCategory"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "400":
+          description: IPTV credentials not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /iptv/streams:
+    get:
+      operationId: getIptvStreams
+      tags: [iptv]
+      summary: Get live streams, optionally filtered by category
+      parameters:
+        - name: category_id
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of streams
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IptvStream"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "400":
+          description: IPTV credentials not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /iptv/stream/{streamId}:
+    get:
+      operationId: getIptvStreamUrl
+      tags: [iptv]
+      summary: Get the stream URL for a given stream ID
+      parameters:
+        - name: streamId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Stream URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreamUrl"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "400":
+          description: IPTV credentials not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /iptv/movies/categories:
+    get:
+      operationId: getMovieCategories
+      tags: [iptv]
+      summary: Get movie categories from user's IPTV server
+      responses:
+        "200":
+          description: List of movie categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IptvCategory"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /iptv/movies:
+    get:
+      operationId: getIptvMovies
+      tags: [iptv]
+      summary: Get movies, optionally filtered by category
+      parameters:
+        - name: category_id
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of movies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IptvMovie"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /iptv/series/categories:
+    get:
+      operationId: getSeriesCategories
+      tags: [iptv]
+      summary: Get series categories from user's IPTV server
+      responses:
+        "200":
+          description: List of series categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IptvCategory"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /iptv/series:
+    get:
+      operationId: getIptvSeries
+      tags: [iptv]
+      summary: Get series list, optionally filtered by category
+      parameters:
+        - name: category_id
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of series
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IptvSeriesItem"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        supabaseUserId:
+          type: string
+        email:
+          type: string
+        hasIptvCredentials:
+          type: boolean
+        iptvType:
+          type: ["string", "null"]
+        serverUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - supabaseUserId
+        - email
+        - hasIptvCredentials
+        - iptvType
+        - serverUrl
+        - createdAt
+
+    IptvCredentialsInput:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [xtream, m3u]
+        serverUrl:
+          type: ["string", "null"]
+        username:
+          type: ["string", "null"]
+        password:
+          type: ["string", "null"]
+        m3uUrl:
+          type: ["string", "null"]
+      required:
+        - type
+
+    IptvCategory:
+      type: object
+      properties:
+        category_id:
+          type: string
+        category_name:
+          type: string
+        parent_id:
+          type: integer
+      required:
+        - category_id
+        - category_name
+        - parent_id
+
+    IptvStream:
+      type: object
+      properties:
+        stream_id:
+          type: integer
+        name:
+          type: string
+        stream_icon:
+          type: string
+        epg_channel_id:
+          type: string
+        category_id:
+          type: string
+        category_name:
+          type: ["string", "null"]
+      required:
+        - stream_id
+        - name
+        - stream_icon
+        - epg_channel_id
+        - category_id
+        - category_name
+
+    IptvMovie:
+      type: object
+      properties:
+        num:
+          type: integer
+        name:
+          type: string
+        stream_type:
+          type: string
+        stream_id:
+          type: integer
+        stream_icon:
+          type: string
+        rating:
+          type: string
+        category_id:
+          type: string
+      required:
+        - num
+        - name
+        - stream_type
+        - stream_id
+        - stream_icon
+        - rating
+        - category_id
+
+    IptvSeriesItem:
+      type: object
+      properties:
+        series_id:
+          type: integer
+        name:
+          type: string
+        cover:
+          type: string
+        plot:
+          type: string
+        genre:
+          type: string
+        rating:
+          type: string
+        category_id:
+          type: string
+      required:
+        - series_id
+        - name
+        - cover
+        - plot
+        - genre
+        - rating
+        - category_id
+
+    StreamUrl:
+      type: object
+      properties:
+        url:
+          type: string
+        stream_id:
+          type: string
+      required:
+        - url
+        - stream_id

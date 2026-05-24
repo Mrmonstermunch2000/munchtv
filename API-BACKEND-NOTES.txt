@@ -1,0 +1,32 @@
+MUNCH TV API BACKEND NOTES
+
+The frontend PWA needs a backend for real Xtream/M3U operations.
+
+The API server is here:
+artifacts/api-server
+
+It provides:
+- /api/healthz
+- /api/profile
+- /api/profile/iptv
+- /api/iptv/categories
+- /api/iptv/streams
+- /api/iptv/stream/:streamId
+- /api/iptv/movies/categories
+- /api/iptv/movies
+- /api/iptv/series/categories
+- /api/iptv/series
+
+Required backend environment variables:
+PORT=8080
+DATABASE_URL=your-postgres-database-url
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
+
+The API validates Supabase JWT auth tokens and stores each user's own IPTV credentials.
+
+For a free/cheap first version:
+- Host frontend on Cloudflare Pages.
+- Keep Supabase for auth.
+- Host backend wherever you can keep it online 24/7.
+
